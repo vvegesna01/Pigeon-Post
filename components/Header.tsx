@@ -1,0 +1,39 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { readString, writeString } from '@/lib/storage';
+
+const MODES = ['auto', 'light', 'dark'] as const;
+
+export function Header({ soundOn, onSound }: { soundOn: boolean; onSound: (v: boolean) => void }) {
+  const [mode, setMode] = useState<(typeof MODES)[number]>('auto');
+  const [logo, setLogo] = useState(false);
+  useEffect(() => {
+    const m = readString('pigeon-post:theme');
+    if (m === 'light' || m === 'dark') setMode(m);
+  }, []);
+  useEffect(() => {
+    const r = document.documentElement;
+    if (mode === 'auto') r.removeAttribute('data-theme');
+    else r.setAttribute('data-theme', mode);
+  }, [mode]);
+  const cap = mode[0].toUpperCase() + mode.slice(1);
+  return (
+    <header className="top">
+      <div className={`logo-slot${logo ? ' has-img' : ''}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/assets/logo.png" alt="Pigeon Post logo" hidden={!logo} onLoad={() => setLogo(true)} />
+        {!logo && <span>Logo</span>}
+      </div>
+      <div>
+        <h1>Pigeon Post</h1>
+        <p className="lbl">Letters to yourself.</p>
+      </div>
+      <button type="button" className="theme-btn" aria-label="Change colour theme" onClick={() => { const n = MODES[(MODES.indexOf(mode) + 1) % 3]; writeString('pigeon-post:theme', n); setMode(n); }}>
+        Theme: {cap}
+      </button>
+      <button type="button" className="sound-btn" aria-pressed={soundOn} aria-label="Toggle seal sound" onClick={() => onSound(!soundOn)}>
+        Sound: {soundOn ? 'On' : 'Off'}
+      </button>
+    </header>
+  );
+}
