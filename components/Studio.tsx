@@ -11,6 +11,7 @@ import { StampMaker } from './editor/StampMaker';
 import { SignOffPanel, type Icon } from './editor/SignOffPanel';
 import { LetterPreview } from './preview/LetterPreview';
 import { DeliveryPanel } from './preview/DeliveryPanel';
+import { useRendered } from '@/lib/useRendered';
 
 const KEY = 'pigeon-post:v3';
 const ICON_KEY = 'pigeon-post:icons';
@@ -73,6 +74,8 @@ export function Studio() {
   const subject = subjectTouched ? entry.subject : auto;
   const shown = useMemo(() => (filled ? entry : sampleEntry(entry)), [entry, filled]);
 
+  const rendered = useRendered(shown);
+
   const pickIcon = (id: string, list = icons) => {
     setIconId(id);
     patch({ signoff: { ...entry.signoff, image: list.find((i) => i.id === id)?.url ?? '' } });
@@ -127,6 +130,7 @@ export function Studio() {
         <div className="post">
           <LetterPreview
             entry={shown}
+            html={rendered?.html ?? null}
             filled={filled}
             subject={subject}
             subjectTouched={subjectTouched}
@@ -134,7 +138,7 @@ export function Studio() {
             onResetSubject={() => setSubjectTouched(false)}
             onTo={(to) => patch({ to })}
           />
-          <DeliveryPanel entry={entry} subject={subject} filled={filled} soundOn={soundOn} say={say} />
+          <DeliveryPanel entry={entry} rendered={rendered} subject={subject} filled={filled} soundOn={soundOn} say={say} />
           <p className="status" role="status" aria-live="polite">{status}</p>
         </div>
       </main>
