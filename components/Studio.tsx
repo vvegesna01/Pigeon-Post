@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { autoSubject, emptyEntry, entrySchema, hasContent, sampleEntry, type Entry } from '@/lib/entry';
 import { readJSON, writeJSON } from '@/lib/storage';
-import { todayISO } from '@/lib/utils';
+import { MONTHS, parseISO, todayISO } from '@/lib/utils';
 import { Header } from './Header';
 import { EntryForm } from './editor/EntryForm';
 import { TemplatePicker } from './editor/TemplatePicker';
@@ -105,6 +105,7 @@ export function Studio() {
               open={stampOpen}
               onOpenChange={setStampOpen}
               sourceUrl={stampSrc}
+              postmark={{ day: `${parseISO(entry.date).getDate()} ${MONTHS[parseISO(entry.date).getMonth()]}`, year: String(parseISO(entry.date).getFullYear()), place: entry.loc.trim().split(',')[0] }}
               onUse={(stamp, stampLand) => patch({ stamp, stampLand })}
               onRemove={() => patch({ stamp: '', stampLand: false })}
               say={say}

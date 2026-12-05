@@ -2,6 +2,8 @@
 import type { Entry } from '@/lib/entry';
 import { getTheme } from '@/lib/themes';
 import { loadImage, toIcon } from '@/lib/image';
+import { useEffect, useState } from 'react';
+import { SEAL_STYLES, sealPng } from '@/lib/canvas/seal';
 import { Drawer } from '../ui/Drawer';
 
 export type Icon = { id: string; url: string };
@@ -27,6 +29,17 @@ export function SignOffPanel({
   say: (m: string) => void;
 }) {
   const orn = getTheme(tpl).ornaments;
+  const [sealText, setSealText] = useState('');
+  const [sealStyle, setSealStyle] = useState(SEAL_STYLES[0].id);
+  const style = SEAL_STYLES.find((s) => s.id === sealStyle)!;
+  const [preview, setPreview] = useState<string>();
+  useEffect(() => setPreview(sealPng(sealText, style, 128)), [sealText, style]);
+  const addSeal = () => {
+    if (icons.length >= MAX_ICONS) return say('You can keep up to 12 icons. Delete one to add another.');
+    const id = 'i' + Date.now().toString(36);
+    onIcons([...icons, { id, url: sealPng(sealText, style) }], id);
+    say('Wax seal added and selected as your sign-off.');
+  };
 
   async function add(files: FileList) {
     let list = Array.from(files);
@@ -67,6 +80,18 @@ export function SignOffPanel({
           <input type="file" accept="image/*" multiple onChange={(e) => { if (e.target.files?.length) void add(e.target.files); e.target.value = ''; }} />
         </label>
         <span className="mono">Saved on this device. Up to {MAX_ICONS}.</span>
+      </div>
+      <div className="stamp-cur" style={{ marginTop: 0 }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="seal-preview" alt="Wax seal preview" src={preview} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1, minWidth: 0 }}>
+          <label className="lbl" htmlFor="sealText">Wax seal (1–2 characters)</label>
+          <input id="sealText" className="box-input" maxLength={2} placeholder="e.g. K or ✿" value={sealText} onChange={(e) => setSealText(e.target.value)} />
+          <div className="seg" role="group" aria-label="Seal colour">
+            {SEAL_STYLES.map((st) => <button key={st.id} type="button" className="pill-btn" aria-pressed={sealStyle === st.id} onClick={() => setSealStyle(st.id)}>{st.name}</button>)}
+          </div>
+          <div><button type="button" className="btn-primary" onClick={addSeal}>Add seal as sign-off</button></div>
+        </div>
       </div>
       {icons.length > 0 && (
         <div className="icons" role="group" aria-label="Sign-off icon">

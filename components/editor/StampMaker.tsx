@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadImage, toCanvas } from '@/lib/image';
 import { drawStamp, type StampView } from '@/lib/canvas/stamp';
+import { drawPostmark } from '@/lib/canvas/postmark';
 import { Drawer } from '../ui/Drawer';
 
 export function StampMaker({
@@ -12,6 +13,7 @@ export function StampMaker({
   open,
   onOpenChange,
   sourceUrl,
+  postmark,
   say,
 }: {
   stamp: string;
@@ -22,6 +24,8 @@ export function StampMaker({
   onOpenChange: (o: boolean) => void;
   /** A photo data URL to load into the editor (set when "Stamp" is tapped on a thumbnail). */
   sourceUrl: { url: string; n: number } | null;
+  /** Date / place printed in the postmark. */
+  postmark: { day: string; year: string; place: string };
   say: (m: string) => void;
 }) {
   const cv = useRef<HTMLCanvasElement>(null);
@@ -31,10 +35,17 @@ export function StampMaker({
   const [has, setHas] = useState(false);
   const [land, setLand] = useState(stampLand);
   const [zoom, setZoom] = useState(1);
+  const [pm, setPm] = useState(true);
 
   const redraw = useCallback(() => {
-    if (cv.current && src.current) drawStamp(cv.current, src.current, view.current, land);
-  }, [land]);
+    if (!cv.current || !src.current) return;
+    drawStamp(cv.current, src.current, view.current, land);
+    if (pm) {
+      // Cancellation mark overlapping the lower-left corner, like a real stamp.
+      const c = cv.current, x = c.getContext('2d')!;
+      drawPostmark(x, c.width * 0.3, c.height - 46, { size: 78, day: postmark.day, year: postmark.year, bottom: postmark.place || 'SEALED', ink: 'rgba(40,36,34,0.7)' });
+    }
+  }, [land, pm, postmark.day, postmark.year, postmark.place]);
   useEffect(redraw, [redraw, has]);
 
   const setSource = useCallback((img: HTMLImageElement) => {
@@ -96,6 +107,10 @@ export function StampMaker({
             </div>
             <label className="lbl" htmlFor="stampZoom">Zoom</label>
             <input id="stampZoom" type="range" min="1" max="3" step="0.01" value={zoom} onChange={(e) => { const z = parseFloat(e.target.value) || 1; view.current.zoom = z; setZoom(z); redraw(); }} />
+            <label className="check" style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: '0.9rem' }}>
+              <input type="checkbox" checked={pm} onChange={(e) => setPm(e.target.checked)} style={{ accentColor: 'var(--accent)' }} />
+              Add a postmark (date + place)
+            </label>
             <p className="mono" style={{ margin: 0 }}>Drag the photo to reposition it.</p>
             <div>
               <button type="button" className="btn-primary" onClick={() => { if (!cv.current) return; onUse(cv.current.toDataURL('image/png'), land); say('Stamp added to the top right of your letter.'); }}>Use as stamp</button>
