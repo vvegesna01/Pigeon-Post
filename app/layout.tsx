@@ -17,13 +17,16 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, view
 // Applies the saved theme before paint so there is no flash.
 const themeScript = `try{var t=localStorage.getItem('pigeon-post:theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}`;
 
+// Read env at request time so adding credentials on Vercel + redeploying turns the panel on.
+export const dynamic = 'force-dynamic';
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body><Providers>{children}</Providers></body>
+      <body><Providers googleEnabled={!!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.AUTH_SECRET)}>{children}</Providers></body>
     </html>
   );
 }

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { readString, writeString } from '@/lib/storage';
 
 const MODES = ['auto', 'light', 'dark'] as const;
@@ -7,6 +7,10 @@ const MODES = ['auto', 'light', 'dark'] as const;
 export function Header({ soundOn, onSound }: { soundOn: boolean; onSound: (v: boolean) => void }) {
   const [mode, setMode] = useState<(typeof MODES)[number]>('auto');
   const [logo, setLogo] = useState(false);
+  const img = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (img.current?.complete && img.current.naturalWidth > 0) setLogo(true);
+  }, []);
   useEffect(() => {
     const m = readString('pigeon-post:theme');
     if (m === 'light' || m === 'dark') setMode(m);
@@ -21,7 +25,7 @@ export function Header({ soundOn, onSound }: { soundOn: boolean; onSound: (v: bo
     <header className="top">
       <div className={`logo-slot${logo ? ' has-img' : ''}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/logo.png" alt="Pigeon Post logo" hidden={!logo} onLoad={() => setLogo(true)} />
+        <img ref={img} src="/assets/logo.png" alt="Pigeon Post logo" onLoad={() => setLogo(true)} style={logo ? undefined : { display: 'none' }} />
         {!logo && <span>Logo</span>}
       </div>
       <div>
