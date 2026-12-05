@@ -6,6 +6,7 @@ import { bodyFragment, byteLength, GMAIL_CLIP_BYTES, renderLetter } from '@/lib/
 import { buildMime, extractCidImages } from '@/lib/mime';
 import { playSealSound } from '@/lib/sound';
 import { formatDate, isEmail } from '@/lib/utils';
+import { GoogleDelivery } from './GoogleDelivery';
 import { WaxSeal } from '../editor/WaxSeal';
 import type { RenderState } from '@/lib/useRendered';
 
@@ -89,11 +90,11 @@ export function DeliveryPanel({ entry, rendered, subject, filled, soundOn, say }
     </div>
   );
 
-  // Path 2 (Google OAuth) is added by <GoogleDelivery/> in the auth commit.
+  const google = <GoogleDelivery key="google" entry={entry} subject={subject} filled={filled} say={say} highlight={mobile} />;
   return (
     <section className="po" aria-label="Post your letter">
       <div className="po-top"><div className="po-text"><h3>{mobile ? 'Send it from your phone' : 'Seal it, then paste it'}</h3></div></div>
-      {copyPath}
+      {mobile ? [google, copyPath] : [copyPath, google]}
       {rendered && size > GMAIL_CLIP_BYTES && (
         <p className="warn-box">This letter&apos;s HTML is {(size / 1024).toFixed(0)}KB. Gmail clips messages over about 100KB, so try fewer photos or a shorter entry.</p>
       )}
