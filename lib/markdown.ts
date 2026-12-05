@@ -32,7 +32,8 @@ export function parseInline(src: string): Inline[] {
       continue;
     }
     if (src.startsWith('**', i)) {
-      const end = src.indexOf('**', i + 2);
+      let end = src.indexOf('**', i + 2);
+      while (end > 0 && src[end + 2] === '*') end++; // `***` closes an inner * first, then **
       if (end > i + 2) {
         flush();
         out.push({ t: 'bold', c: parseInline(src.slice(i + 2, end)) });
