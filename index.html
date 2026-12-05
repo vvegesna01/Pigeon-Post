@@ -790,9 +790,14 @@ border: 1.5px dashed var(--ink-soft); border-radius: 16px; color: var(--ink-soft
   }
   function renderEmail(L) {
     var T = L.t.th, v = L.t.v;
-    var open = '<div style="background:' + T.outer + ';padding:18px 12px;">';
-    if (v === 'postcard') return open + postcard(L, T) + '</div>';
-    var h = open + '<div style="max-width:560px;margin:0 auto;background:' + T.paper + ';border:' + T.border + ';border-radius:' + T.radius + ';padding:' + T.pad + 'px;color:' + T.ink + ';font-family:' + T.body + ';font-size:' + T.size + 'px;line-height:' + T.lh + ';">';
+    /* Email clients are much more consistent with presentation tables than CSS page layout.
+       Keep the original template renderers and their per-template styling; only the email
+       canvas and paper/card containers are table-based. */
+    var open = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;background:' + T.outer + ';"><tr><td align="center" style="padding:18px 12px;background:' + T.outer + ';">';
+    if (v === 'postcard') {
+      return open + '<table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;border-collapse:collapse;"><tr><td style="padding:0;">' + postcard(L, T) + '</td></tr></table></td></tr></table>';
+    }
+    var h = open + '<table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;border-collapse:separate;border-spacing:0;background:' + T.paper + ';border:' + T.border + ';border-radius:' + T.radius + ';"><tr><td style="padding:' + T.pad + 'px;color:' + T.ink + ';font-family:' + T.body + ';font-size:' + T.size + 'px;line-height:' + T.lh + ';background:' + T.paper + ';">';
     var skipFirst = false;
     if (v === 'film' && L.photos[0]) {
       h += '<img src="' + L.photos[0].url + '" alt="Photo" style="display:block;width:100%;height:auto;border:0;border-radius:4px;margin:0 0 16px;">';
@@ -809,7 +814,7 @@ border: 1.5px dashed var(--ink-soft); border-radius: 16px; color: var(--ink-soft
         : '<div style="margin-top:2px;">— me</div>');
     }
     h += footer(L, T);
-    return h + '</div></div>';
+    return h + '</td></tr></table></td></tr></table>';
   }
 
   /* ---------- .eml export: a real HTML email with photos, stamp and icon embedded ---------- */
@@ -1075,16 +1080,17 @@ border: 1.5px dashed var(--ink-soft); border-radius: 16px; color: var(--ink-soft
     return ok;
   }
   function copyRich(h, p) {
-    if (copyBySelection(h)) return Promise.resolve('rich');
     return Promise.resolve().then(function () {
-      if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      if (window.isSecureContext && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
         return navigator.clipboard.write([new ClipboardItem({
           'text/html': new Blob([h], { type: 'text/html' }),
           'text/plain': new Blob([p], { type: 'text/plain' })
         })]).then(function () { return 'rich'; });
       }
-      return Promise.reject(new Error('no clipboard api'));
+      if (copyBySelection(h)) return 'rich';
+      return Promise.reject(new Error('rich clipboard unavailable'));
     }).catch(function () {
+      if (copyBySelection(h)) return 'rich';
       return copyText(p).then(function (ok) { return ok ? 'plain' : 'fail'; });
     });
   }
