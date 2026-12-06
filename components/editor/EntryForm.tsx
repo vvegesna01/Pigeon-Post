@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Entry } from '@/lib/entry';
 import { MOODS, WEATHERS } from '@/lib/entry';
+import { extractClipboardImages } from '@/lib/clipboard';
 import { getTheme } from '@/lib/themes';
 import { wordCount } from '@/lib/utils';
 import { TagInput } from './TagInput';
@@ -9,6 +10,7 @@ import { TagInput } from './TagInput';
 type Props = {
   entry: Entry;
   onChange: (patch: Partial<Entry>) => void;
+  onPastePhotos?: (files: File[]) => void;
   savedNote: string;
   onNewEntry: () => void;
 };
@@ -30,7 +32,7 @@ function applyFormat(ta: HTMLTextAreaElement, kind: 'bold' | 'italic' | 'h2' | '
   return value.slice(0, lineStart) + block + value.slice(lineEnd);
 }
 
-export function EntryForm({ entry, onChange, savedNote, onNewEntry }: Props) {
+export function EntryForm({ entry, onChange, onPastePhotos, savedNote, onNewEntry }: Props) {
   const ta = useRef<HTMLTextAreaElement>(null);
   const [armed, setArmed] = useState(false);
   const theme = getTheme(entry.tpl);
@@ -102,7 +104,24 @@ export function EntryForm({ entry, onChange, savedNote, onNewEntry }: Props) {
         <button type="button" className="pill-btn" aria-label="Bulleted list" onClick={() => fmt('ul')}>• List</button>
         <button type="button" className="pill-btn" aria-label="Numbered list" onClick={() => fmt('ol')}>1. List</button>
       </div>
-      <textarea ref={ta} id="text" className="page" aria-label="Your entry" spellCheck placeholder={theme.placeholder} value={entry.text} onChange={(e) => onChange({ text: e.target.value })} />
+      <textarea
+        ref={ta}
+        id="text"
+        className="page"
+        aria-label="Your entry"
+        spellCheck
+        placeholder={theme.placeholder}
+        value={entry.text}
+        onChange={(e) => onChange({ text: e.target.value })}
+        onPaste={(e) => {
+          if (!onPastePhotos) return;
+          const imgs = extractClipboardImages(e.clipboardData);
+          if (imgs.length) {
+            e.preventDefault();
+            onPastePhotos(imgs);
+          }
+        }}
+      />
 
       <div className="page-foot">
         <span className="mono">{n} {n === 1 ? 'word' : 'words'}</span>

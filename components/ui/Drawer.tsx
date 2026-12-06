@@ -22,9 +22,9 @@ export function Drawer({
     <>
       <button type="button" className="drawer-toggle" aria-expanded={open} aria-controls={id} onClick={toggle}>
         <span>
-          {title} {badge ? <span className="mono" style={{ color: 'var(--accent)' }}>{badge}</span> : null}
+          {title} {badge ? <span className="mono">{badge}</span> : null}
         </span>
-        <span aria-hidden="true">{open ? '↑' : '↓'}</span>
+        <span className="drawer-mark" aria-hidden="true">{open ? '−' : '+'}</span>
       </button>
       <div className="drawer-content" id={id} hidden={!open}>
         {children}

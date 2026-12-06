@@ -11,6 +11,7 @@ import { StampMaker } from './editor/StampMaker';
 import { SignOffPanel, type Icon } from './editor/SignOffPanel';
 import { LetterPreview } from './preview/LetterPreview';
 import { DeliveryPanel } from './preview/DeliveryPanel';
+import { ingestPhotos, MAX_PHOTOS } from '@/lib/image';
 import { useRendered } from '@/lib/useRendered';
 
 const KEY = 'pigeon-post:v3';
@@ -28,9 +29,12 @@ export function Studio() {
   const [saved, setSaved] = useState('');
   const [status, setStatus] = useState('');
   const [soundOn, setSoundOn] = useState(false);
+  const [photosOpen, setPhotosOpen] = useState(false);
   const [stampOpen, setStampOpen] = useState(false);
   const [stampSrc, setStampSrc] = useState<{ url: string; n: number } | null>(null);
   const statusT = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const photosRef = useRef(entry.photos);
+  photosRef.current = entry.photos;
 
   const say = useCallback((m: string) => {
     setStatus(m);
@@ -81,6 +85,14 @@ export function Studio() {
     patch({ signoff: { ...entry.signoff, image: list.find((i) => i.id === id)?.url ?? '' } });
   };
 
+  const pastePhotos = useCallback(async (files: File[]) => {
+    say('Resizing…');
+    const res = await ingestPhotos(files, photosRef.current, MAX_PHOTOS);
+    patch({ photos: res.photos });
+    setPhotosOpen(true);
+    if (res.message) say(res.message);
+  }, [patch, say]);
+
   return (
     <div className="shell">
       <Header soundOn={soundOn} onSound={(v) => { setSoundOn(v); writeJSON(SOUND_KEY, v); }} />
@@ -89,6 +101,7 @@ export function Studio() {
           <EntryForm
             entry={entry}
             onChange={patch}
+            onPastePhotos={pastePhotos}
             savedNote={saved}
             onNewEntry={() => {
               setEntry((e) => ({ ...emptyEntry(), tpl: e.tpl, to: e.to, stamp: e.stamp, stampLand: e.stampLand, signoff: e.signoff, date: todayISO() }));
@@ -98,7 +111,7 @@ export function Studio() {
           />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 4 }}>
             <TemplatePicker entry={entry} onChange={patch} />
-            <PhotoUploader photos={entry.photos} onChange={(photos) => patch({ photos })} onMakeStamp={(url) => { setStampOpen(true); setStampSrc({ url, n: Date.now() }); }} say={say} />
+            <PhotoUploader photos={entry.photos} open={photosOpen} onOpenChange={setPhotosOpen} onChange={(photos) => patch({ photos })} onMakeStamp={(url) => { setStampOpen(true); setStampSrc({ url, n: Date.now() }); }} say={say} />
             <StampMaker
               stamp={entry.stamp}
               stampLand={entry.stampLand}

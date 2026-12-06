@@ -1,5 +1,8 @@
 /** Client-side image helpers. Browser only. */
+import type { Photo } from './entry';
+
 export const MAX_PHOTO_PX = 760;
+export const MAX_PHOTOS = 8;
 const PHOTO_BUDGET = 120_000; // data-URL characters per photo, keeps the whole letter small
 
 export function loadImage(file: Blob | string): Promise<HTMLImageElement> {
@@ -61,4 +64,32 @@ export function toCanvas(img: CanvasImageSource & { width: number; height: numbe
   c.height = Math.max(1, Math.round(h * s));
   c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
   return c;
+}
+
+/** Loads, resizes, and appends image blobs up to MAX_PHOTOS, returning the updated list and user message. */
+export async function ingestPhotos(files: Iterable<Blob>, current: Photo[], max = MAX_PHOTOS): Promise<{ photos: Photo[]; message: string }> {
+  let list = Array.from(files);
+  const room = max - current.length;
+  if (room <= 0) return { photos: current, message: `You can add up to ${max} photos.` };
+  let note = '';
+  if (list.length > room) {
+    list = list.slice(0, room);
+    note = ` Only the first ${room} fit. The limit is ${max}.`;
+  }
+  const next = [...current];
+  let failed = 0;
+  for (const f of list) {
+    try {
+      const img = await loadImage(f);
+      next.push({ id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), src: compressPhoto(img), caption: '' });
+    } catch {
+      failed++;
+    }
+  }
+  const added = next.length - current.length;
+  const message =
+    (added ? `${added} ${added === 1 ? 'photo' : 'photos'} added and resized.` : '') +
+    (failed ? ` ${failed} could not be read. Try JPEG or PNG.` : '') +
+    note;
+  return { photos: next, message: message.trim() };
 }

@@ -48,6 +48,7 @@ export type Theme = {
   pad: number;
   upperHeading?: boolean;
   photoFrame: string; // inline css for the photo wrapper
+  paperStyle?: 'polaroid-clip' | 'polaroid-tape';
   sigAlign: 'left' | 'center' | 'right';
   sigWidth: number;
   /** Small label above the header, e.g. "FIELD NOTES". Optional. */

@@ -25,6 +25,7 @@ export function LetterPreview({ entry, html, filled, subject, subjectTouched, on
 
   return (
     <section className="letter" aria-label="Your letter">
+      <span className="paper-tape" aria-hidden="true" />
       <div className="lt-line">
         <label className="lbl" htmlFor="to">To</label>
         <input id="to" className="line-input" type="email" inputMode="email" autoComplete="email" placeholder="your-address@example.com" value={entry.to} onChange={(e) => onTo(e.target.value)} />

@@ -20,7 +20,7 @@ export function Header({ soundOn, onSound }: { soundOn: boolean; onSound: (v: bo
     if (mode === 'auto') r.removeAttribute('data-theme');
     else r.setAttribute('data-theme', mode);
   }, [mode]);
-  const cap = mode[0].toUpperCase() + mode.slice(1);
+  const cap = mode;
   return (
     <header className="top">
       <div className={`logo-slot${logo ? ' has-img' : ''}`}>
@@ -28,16 +28,18 @@ export function Header({ soundOn, onSound }: { soundOn: boolean; onSound: (v: bo
         <img ref={img} src="/assets/logo.png" alt="Pigeon Post logo" onLoad={() => setLogo(true)} style={logo ? undefined : { display: 'none' }} />
         {!logo && <span>Logo</span>}
       </div>
-      <div>
+      <div className="brand-copy">
         <h1>Pigeon Post</h1>
-        <p className="lbl">Letters to yourself.</p>
+        <p className="lbl">Letters to yourself</p>
       </div>
-      <button type="button" className="theme-btn" aria-label="Change colour theme" onClick={() => { const n = MODES[(MODES.indexOf(mode) + 1) % 3]; writeString('pigeon-post:theme', n); setMode(n); }}>
-        Theme: {cap}
-      </button>
-      <button type="button" className="sound-btn" aria-pressed={soundOn} aria-label="Toggle seal sound" onClick={() => onSound(!soundOn)}>
-        Sound: {soundOn ? 'On' : 'Off'}
-      </button>
+      <div className="top-actions">
+        <button type="button" className="theme-btn" aria-label="Change colour theme" onClick={() => { const n = MODES[(MODES.indexOf(mode) + 1) % 3]; writeString('pigeon-post:theme', n); setMode(n); }}>
+          theme: {cap}
+        </button>
+        <button type="button" className="sound-btn" aria-pressed={soundOn} aria-label="Toggle seal sound" onClick={() => onSound(!soundOn)}>
+          sound: {soundOn ? 'on' : 'off'}
+        </button>
+      </div>
     </header>
   );
 }

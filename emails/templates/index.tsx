@@ -9,10 +9,18 @@ import { Letterboxd } from './Letterboxd';
 import { BookstoreHaul } from './BookstoreHaul';
 import { Winter } from './Winter';
 import { Plain } from './Plain';
+import { RuledNotebook } from './RuledNotebook';
+import { ZineDiary } from './ZineDiary';
+import { ArchivalDossier } from './ArchivalDossier';
+import { IndexCard } from './IndexCard';
 import type { Entry } from '@/lib/entry';
 
 export const TEMPLATE_COMPONENTS: Record<string, (p: { entry: Entry }) => React.JSX.Element> = {
   typewriter: Typewriter,
+  notebook: RuledNotebook,
+  zinediary: ZineDiary,
+  dossier: ArchivalDossier,
+  indexcard: IndexCard,
   fall: Fall,
   spring: Spring,
   fieldnotes: FieldNotes,

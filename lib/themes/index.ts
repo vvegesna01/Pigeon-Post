@@ -10,10 +10,14 @@ import { letterboxd } from './letterboxd';
 import { haul } from './haul';
 import { winter } from './winter';
 import { plain } from './plain';
+import { notebook } from './notebook';
+import { zinediary } from './zinediary';
+import { dossier } from './dossier';
+import { indexcard } from './indexcard';
 
 export type { Theme, FieldDef } from './types';
 
-export const THEMES: Theme[] = [typewriter, fall, spring, fieldnotes, oldletter, postcard, food, letterboxd, haul, winter, plain];
+export const THEMES: Theme[] = [typewriter, notebook, zinediary, dossier, indexcard, fall, spring, fieldnotes, oldletter, postcard, food, letterboxd, haul, winter, plain];
 
 /** Runtime registry so custom user themes can be added later (e.g. from JSON in localStorage). */
 const custom = new Map<string, Theme>();
